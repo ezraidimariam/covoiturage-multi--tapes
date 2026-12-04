@@ -26,14 +26,6 @@ public class ConducteurController {
         this.conducteurMapper = conducteurMapper;
     }
 
-    @PostMapping//celui qui handle methode post
-    @ResponseStatus(HttpStatus.CREATED)//
-    public ConducteurDTO creer(@RequestBody ConducteurDTO conducteurDTO) {
-        Conducteur conducteur = conducteurMapper.toEntity(conducteurDTO);
-        Conducteur nouveauConducteur = conducteurService.creer(conducteur);
-        return conducteurMapper.toDTO(nouveauConducteur);
-    }
-
     @GetMapping//
     public List<ConducteurDTO> lister() {
         return conducteurService.lister()
