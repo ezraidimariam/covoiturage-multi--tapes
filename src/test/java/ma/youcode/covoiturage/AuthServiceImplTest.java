@@ -16,6 +16,7 @@ import ma.youcode.covoiturage.service.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -51,6 +52,7 @@ class AuthServiceImplTest {
                 passwordEncoder
         );
 
+        String encodedPassword = new BCryptPasswordEncoder().encode("motdepasse123");
         when(utilisateurRepository.existsByEmailIgnoreCase(any())).thenReturn(false);
         when(conducteurRepository.existsByEmailIgnoreCase(any())).thenReturn(false);
         when(passagerRepository.existsByEmailIgnoreCase(any())).thenReturn(false);
@@ -58,7 +60,7 @@ class AuthServiceImplTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
         when(passagerRepository.save(any(Passager.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
-        when(passwordEncoder.encode("motdepasse123")).thenReturn("$2a$encoded");
+        when(passwordEncoder.encode("motdepasse123")).thenReturn(encodedPassword);
     }
 
     @Test
@@ -73,13 +75,15 @@ class AuthServiceImplTest {
         ));
 
         assertThat(resultat).isEqualTo(reponse);
-        verify(passwordEncoder).encode("motdepasse123");
+        verify(passwordEncoder, times(1)).encode("motdepasse123");
         verify(conducteurRepository).save(any(Conducteur.class));
 
         var utilisateurCaptor = org.mockito.ArgumentCaptor.forClass(Utilisateur.class);
         verify(utilisateurRepository).save(utilisateurCaptor.capture());
         assertThat(utilisateurCaptor.getValue().getEmail()).isEqualTo("sara@example.ma");
-        assertThat(utilisateurCaptor.getValue().getMotDePasse()).isEqualTo("$2a$encoded");
+        assertThat(new BCryptPasswordEncoder().matches(
+                "motdepasse123", utilisateurCaptor.getValue().getMotDePasse()
+        )).isTrue();
         assertThat(utilisateurCaptor.getValue().getRole()).isEqualTo(RoleUtilisateur.CONDUCTEUR);
         assertThat(utilisateurCaptor.getValue().getConducteur()).isNotNull();
         assertThat(utilisateurCaptor.getValue().getPassager()).isNull();
@@ -94,11 +98,16 @@ class AuthServiceImplTest {
         );
 
         authService.inscrirePassager(new PassagerInscriptionDTO(
-                "Benali", "Yassine", "yassine@example.ma", "0623456789", "motdepasse123"
+                "Benali", "Yassine", "Yassine@Example.ma", "0623456789", "motdepasse123"
         ));
 
         var utilisateurCaptor = org.mockito.ArgumentCaptor.forClass(Utilisateur.class);
         verify(utilisateurRepository).save(utilisateurCaptor.capture());
+        verify(passwordEncoder, times(1)).encode("motdepasse123");
+        assertThat(utilisateurCaptor.getValue().getEmail()).isEqualTo("yassine@example.ma");
+        assertThat(new BCryptPasswordEncoder().matches(
+                "motdepasse123", utilisateurCaptor.getValue().getMotDePasse()
+        )).isTrue();
         assertThat(utilisateurCaptor.getValue().getRole()).isEqualTo(RoleUtilisateur.PASSAGER);
         assertThat(utilisateurCaptor.getValue().getPassager()).isNotNull();
         assertThat(utilisateurCaptor.getValue().getConducteur()).isNull();

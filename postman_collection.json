@@ -1,0 +1,247 @@
+{
+  "info": {
+    "_postman_id": "covoiturage-api-collection",
+    "name": "Covoiturage API",
+    "description": "Collection Postman pour tester l'API REST Covoiturage sur localhost:8082.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082" },
+    { "key": "username", "value": "conducteur.postman@test.ma" },
+    { "key": "password", "value": "Password123" },
+    { "key": "registrationEmail", "value": "conducteur.inscription.postman@test.ma" },
+    { "key": "conducteurId", "value": "" },
+    { "key": "passagerId", "value": "" },
+    { "key": "vehiculeId", "value": "" },
+    { "key": "trajetId", "value": "" },
+    { "key": "pointMonteeId", "value": "" },
+    { "key": "pointDescenteId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Inscrire un conducteur",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Postman\",\n  \"prenom\": \"Conducteur\",\n  \"email\": \"{{registrationEmail}}\",\n  \"telephone\": \"0670000003\",\n  \"numeroPermis\": \"PERMIS-POSTMAN-002\",\n  \"motDePasse\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register/conducteur"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Conducteur créé', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('conducteurId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscrire un passager",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Postman\",\n  \"prenom\": \"Passager\",\n  \"email\": \"passager.postman@test.ma\",\n  \"telephone\": \"0670000002\",\n  \"motDePasse\": \"Password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register/passager"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Passager créé', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('passagerId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Conducteurs",
+      "item": [
+        {
+          "name": "Lister",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/conducteurs" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Liste retournée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().length) { if (!pm.collectionVariables.get('conducteurId')) pm.collectionVariables.set('conducteurId', pm.response.json()[0].id); }"], "type": "text/javascript" } }]
+        },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/conducteurs/{{conducteurId}}" } },
+        {
+          "name": "Modifier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Postman-Modifie\",\n  \"prenom\": \"Conducteur\",\n  \"email\": \"{{username}}\",\n  \"telephone\": \"0670000001\",\n  \"numeroPermis\": \"PERMIS-POSTMAN-001\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/conducteurs/{{conducteurId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Passagers",
+      "item": [
+        {
+          "name": "Lister",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/passagers" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Liste retournée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().length) { if (!pm.collectionVariables.get('passagerId')) pm.collectionVariables.set('passagerId', pm.response.json()[0].id); }"], "type": "text/javascript" } }]
+        },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/passagers/{{passagerId}}" } },
+        {
+          "name": "Modifier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Postman-Modifie\",\n  \"prenom\": \"Passager\",\n  \"email\": \"passager.postman@test.ma\",\n  \"telephone\": \"0670000002\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/passagers/{{passagerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicules",
+      "item": [
+        {
+          "name": "Créer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio\",\n  \"immatriculation\": \"POSTMAN-001\",\n  \"couleur\": \"Bleue\",\n  \"capacite\": 4,\n  \"conducteurId\": {{conducteurId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/vehicules"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Véhicule créé', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('vehiculeId', pm.response.json().id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Lister",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/vehicules" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Liste retournée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().length) { if (!pm.collectionVariables.get('vehiculeId')) pm.collectionVariables.set('vehiculeId', pm.response.json()[0].id); }"], "type": "text/javascript" } }]
+        },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/vehicules/{{vehiculeId}}" } },
+        {
+          "name": "Modifier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio 5\",\n  \"immatriculation\": \"POSTMAN-001\",\n  \"couleur\": \"Bleue\",\n  \"capacite\": 4,\n  \"conducteurId\": {{conducteurId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/vehicules/{{vehiculeId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trajets",
+      "item": [
+        {
+          "name": "Créer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"villeDepart\": \"Safi\",\n  \"villeArrivee\": \"Casablanca\",\n  \"dateDepart\": \"2026-12-20T08:00:00\",\n  \"placesProposees\": 3,\n  \"statut\": \"BROUILLON\",\n  \"conducteurId\": {{conducteurId}},\n  \"vehiculeId\": {{vehiculeId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/trajets"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Trajet créé', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('trajetId', pm.response.json().id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Lister",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/trajets" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Liste retournée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().length) { if (!pm.collectionVariables.get('trajetId')) pm.collectionVariables.set('trajetId', pm.response.json()[0].id); }"], "type": "text/javascript" } }]
+        },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/trajets/{{trajetId}}" } },
+        {
+          "name": "Rechercher",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["const date = new Date(); date.setDate(date.getDate() + 2); pm.collectionVariables.set('dateRecherche', date.toISOString().slice(0, 10));"], "type": "text/javascript" } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/trajets/rechercher?villeDepart=Casablanca&villeArrivee=Rabat&dateDepart={{dateRecherche}}&nombrePlaces=1&prixMax=50&page=0&size=10" }
+        },
+        { "name": "Publier", "request": { "method": "POST", "url": "{{baseUrl}}/api/trajets/{{trajetId}}/publier" } },
+        { "name": "Annuler", "request": { "method": "POST", "url": "{{baseUrl}}/api/trajets/{{trajetId}}/annuler" } },
+        {
+          "name": "Modifier",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"villeDepart\": \"Safi\",\n  \"villeArrivee\": \"Casablanca\",\n  \"dateDepart\": \"2026-12-20T09:00:00\",\n  \"placesProposees\": 3,\n  \"statut\": \"PUBLIE\",\n  \"conducteurId\": {{conducteurId}},\n  \"vehiculeId\": {{vehiculeId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/trajets/{{trajetId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Points d'arrêt",
+      "item": [
+        {
+          "name": "Créer point de montée",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"ville\": \"Safi\",\n  \"ordre\": 1,\n  \"heurePassage\": \"2026-12-20T08:00:00\",\n  \"prixDepuisDepart\": 0.00,\n  \"trajetId\": {{trajetId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/points-arret"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Point créé', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('pointMonteeId', pm.response.json().id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Créer point de descente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"ville\": \"Casablanca\",\n  \"ordre\": 2,\n  \"heurePassage\": \"2026-12-20T11:00:00\",\n  \"prixDepuisDepart\": 120.00,\n  \"trajetId\": {{trajetId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/points-arret"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Point créé', function () { pm.response.to.have.status(201); });", "if (pm.response.code === 201) pm.collectionVariables.set('pointDescenteId', pm.response.json().id);"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Lister",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/points-arret" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Liste retournée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200 && pm.response.json().length) { if (!pm.collectionVariables.get('pointMonteeId')) pm.collectionVariables.set('pointMonteeId', pm.response.json()[0].id); }"], "type": "text/javascript" } }]
+        },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/points-arret/{{pointMonteeId}}" } }
+      ]
+    },
+    {
+      "name": "Réservations",
+      "item": [
+        {
+          "name": "Créer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombrePlaces\": 1,\n  \"montantTotal\": 120.00,\n  \"dateReservation\": \"2026-12-06T20:00:00\",\n  \"statut\": \"CONFIRMEE\",\n  \"passagerId\": {{passagerId}},\n  \"trajetId\": {{trajetId}},\n  \"pointMonteeId\": {{pointMonteeId}},\n  \"pointDescenteId\": {{pointDescenteId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/reservations"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Réservation créée', function () { pm.response.to.have.status(200); });", "if (pm.response.code === 200) pm.collectionVariables.set('reservationId', pm.response.json().id);"], "type": "text/javascript" } }]
+        },
+        { "name": "Lister", "request": { "method": "GET", "url": "{{baseUrl}}/api/reservations" } },
+        { "name": "Chercher par ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/reservations/{{reservationId}}" } },
+        { "name": "Annuler", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/reservations/{{reservationId}}/annuler" } }
+      ]
+    }
+  ]
+}

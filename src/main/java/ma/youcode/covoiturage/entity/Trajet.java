@@ -71,7 +71,7 @@ public class Trajet {
     // orphanRemoval = true supprime un point d'arrêt retiré de la liste.
     private List<PointArret> pointsArret = new ArrayList<>();
 
-    @JsonIgnore
+    @JsonIgnore//n+1
     // Empêche l'affichage de la liste des réservations dans le JSON du trajet.
 
     @OneToMany(mappedBy = "trajet")

@@ -2,6 +2,7 @@
 package ma.youcode.covoiturage.service;
 
 import ma.youcode.covoiturage.dto.ReservationDTO;
+import ma.youcode.covoiturage.entity.Reservation;
 
 import java.util.List;
 
