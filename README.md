@@ -54,16 +54,27 @@ L'intégration Spring Boot Docker Compose est activée dans `application.propert
 Windows PowerShell :
 
 ```powershell
+$env:SPRING_PROFILES_ACTIVE = "dev"
 .\mvnw.cmd spring-boot:run
 ```
 
 Linux ou macOS :
 
 ```bash
-./mvnw spring-boot:run
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 ```
 
 L'API écoute sur [http://localhost:8082](http://localhost:8082).
+
+### Authentification de démonstration
+
+Les routes API protégées utilisent Basic Auth. Les données de démonstration, y compris le compte ci-dessous, sont créées uniquement avec le profil `dev` :
+
+| Nom d'utilisateur | Mot de passe |
+|---|---|
+| `conducteur.postman@test.ma` | `Password123` |
+
+La collection `postman_collection.json` utilise ces identifiants par défaut. Si vous utilisez `conducteur.inscription.postman@test.ma`, envoyez d'abord la requête publique `POST /api/auth/register/conducteur` de la collection, puis utilisez cette adresse et le mot de passe envoyé à l'inscription pour Basic Auth. Cette adresse est distincte du compte de démonstration.
 
 Pour arrêter PostgreSQL sans supprimer les données persistées :
 

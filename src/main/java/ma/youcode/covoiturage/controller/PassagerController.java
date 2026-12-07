@@ -47,13 +47,6 @@ public class PassagerController {
         return reservationService.trouverParPassager(id);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public PassagerDTO creer(@Valid @RequestBody PassagerDTO passagerDTO) {
-        Passager passager = passagerMapper.toEntity(passagerDTO);
-        return passagerMapper.toDTO(passagerService.creer(passager));
-    }
-
     @GetMapping
     public List<PassagerDTO> lister() {
         return passagerService.lister()
