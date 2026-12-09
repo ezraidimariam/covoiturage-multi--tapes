@@ -11,4 +11,6 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long> {
     boolean existsByImmatriculation(String immatriculation);
 
     boolean existsByImmatriculationAndIdNot(String immatriculation, Long id);
+
+    boolean existsByConducteur_Id(Long conducteurId);
 }

@@ -4,6 +4,7 @@ package ma.youcode.covoiturage.service;
 import ma.youcode.covoiturage.entity.PointArret;
 import ma.youcode.covoiturage.entity.StatutTrajet;
 import ma.youcode.covoiturage.repository.PointArretRepository;
+import ma.youcode.covoiturage.repository.ReservationRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,9 +18,13 @@ import java.util.List;
 public class PointArretServiceImpl implements PointArretService {
 
     private final PointArretRepository pointArretRepository;
+    private final ReservationRepository reservationRepository;
 
-    public PointArretServiceImpl(PointArretRepository pointArretRepository) {
+    public PointArretServiceImpl(
+            PointArretRepository pointArretRepository,
+            ReservationRepository reservationRepository) {
         this.pointArretRepository = pointArretRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     @Override
@@ -59,6 +64,7 @@ public class PointArretServiceImpl implements PointArretService {
             );
         }
 
+        verifierPointNonReserve(id);
         verifierTrajetModifiable(existant);
 
         verifierPoint(pointArret, id);
@@ -78,9 +84,19 @@ public class PointArretServiceImpl implements PointArretService {
 
         if (pointArret != null) {
 
+            verifierPointNonReserve(id);
             verifierTrajetModifiable(pointArret);
 
             pointArretRepository.delete(pointArret);
+        }
+    }
+
+    private void verifierPointNonReserve(Long id) {
+        if (reservationRepository.existsByPointMontee_IdOrPointDescente_Id(id, id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Impossible de modifier ou supprimer un point utilisé dans une réservation"
+            );
         }
     }
 
@@ -88,7 +104,7 @@ public class PointArretServiceImpl implements PointArretService {
 
         StatutTrajet statut = point.getTrajet().getStatut();
 
-        if (statut != null) {
+        if (statut != null && statut != StatutTrajet.BROUILLON) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,

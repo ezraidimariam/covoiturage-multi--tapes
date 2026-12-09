@@ -9,5 +9,11 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
 
     Optional<Utilisateur> findByEmailIgnoreCase(String email);
 
+    Optional<Utilisateur> findByConducteur_Id(Long conducteurId);
+
+    Optional<Utilisateur> findByPassager_Id(Long passagerId);
+
     boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }

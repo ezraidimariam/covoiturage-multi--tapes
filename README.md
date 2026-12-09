@@ -43,13 +43,23 @@ git clone https://github.com/ezraidimariam/covoiturage-multi--tapes.git
 cd covoiturage-multi--tapes
 ```
 
-Le projet inclut PostgreSQL 16 dans `docker-compose.yml`. Avec Docker en marche, démarrez la base :
+Le projet inclut PostgreSQL 16 dans `docker-compose.yml`. Créez d'abord votre
+fichier de configuration local, puis vérifiez que `POSTGRES_PASSWORD` correspond
+au mot de passe déjà configuré dans la base (sur un volume existant, cette
+variable ne change pas le mot de passe PostgreSQL) :
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Modifiez `.env` si nécessaire, puis démarrez PostgreSQL avec Docker :
 
 ```bash
 docker compose up -d
 ```
 
-L'intégration Spring Boot Docker Compose est activée dans `application.properties`. Vous pouvez ensuite lancer l'API avec le wrapper Maven.
+L'application se connecte au conteneur existant sans gérer son cycle de vie.
+Vous pouvez ensuite lancer l'API avec le wrapper Maven.
 
 Windows PowerShell :
 
@@ -64,7 +74,7 @@ Linux ou macOS :
 SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 ```
 
-L'API écoute sur [http://localhost:8082](http://localhost:8082).
+L'API écoute sur [http://localhost:8085](http://localhost:8085).
 
 ### Authentification de démonstration
 
@@ -91,11 +101,14 @@ Les paramètres sont définis dans `src/main/resources/application.properties` e
 | Base PostgreSQL | `covoiturage` |
 | Utilisateur | `postgres` |
 | Mot de passe | `postgres` |
-| Port PostgreSQL sur l'hôte | `15433` |
-| URL JDBC | `jdbc:postgresql://127.0.0.1:15433/covoiturage` |
-| Port HTTP | `8082` |
+| Port PostgreSQL sur l'hôte | `15435` |
+| URL JDBC | `jdbc:postgresql://127.0.0.1:15435/covoiturage` |
+| Port HTTP | `8085` |
 
-Ces identifiants sont ceux de la configuration de développement fournie. Hibernate est configuré avec `ddl-auto=update` et l'affichage SQL est activé.
+Les variables de `.env` sont locales et ignorées par Git. `POSTGRES_PASSWORD`
+doit être le mot de passe réel du volume courant; pour une nouvelle base, il
+servira lors de son initialisation. Hibernate est configuré avec
+`ddl-auto=update` et l'affichage SQL est activé.
 
 ## API
 
@@ -139,8 +152,14 @@ Routes complémentaires :
 Exemple :
 
 ```text
-http://localhost:8082/api/trajets/rechercher?villeDepart=Safi&villeArrivee=Casablanca&dateDepart=2026-12-01&nombrePlaces=2&page=0&size=10
+http://localhost:8085/api/trajets/rechercher?villeDepart=Safi&villeArrivee=Casablanca&dateDepart=2026-12-15&nombrePlaces=2&page=0&size=10
 ```
+
+### Sécurité
+
+Le mini-POC Basic Auth, les règles d'accès, le fonctionnement de Spring Security
+et les notions CSRF/CORS/sessions/Form Login sont détaillés dans
+[le dossier Spring Security](./docs/securite-spring-security.md).
 
 ## Tests
 

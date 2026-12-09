@@ -25,6 +25,8 @@ public interface TrajetRepository extends JpaRepository<Trajet, Long> {
     // Vérifie si un véhicule est déjà utilisé dans un trajet.
     boolean existsByVehicule_Id(Long vehiculeId);
 
+    boolean existsByConducteur_Id(Long conducteurId);
+
     // Recherche les trajets selon les critères fournis.
     @Query(
             value = """
