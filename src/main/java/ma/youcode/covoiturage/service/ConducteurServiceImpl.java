@@ -7,13 +7,15 @@ package ma.youcode.covoiturage.service;
 import ma.youcode.covoiturage.entity.Conducteur;
 import ma.youcode.covoiturage.entity.Vehicule;
 import ma.youcode.covoiturage.repository.ConducteurRepository;
+import ma.youcode.covoiturage.repository.TrajetRepository;
+import ma.youcode.covoiturage.repository.UtilisateurRepository;
 import ma.youcode.covoiturage.repository.VehiculeRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collector;
-import java.util.stream.Collectors;
 
 // Indique à Spring que cette classe contient la logique métier des conducteurs.
 @Service
@@ -22,11 +24,19 @@ public class ConducteurServiceImpl implements ConducteurService {
     // Repository utilisé pour accéder aux données des conducteurs.
     private final ConducteurRepository conducteurRepository;
     private final VehiculeRepository vehiculeRepository;
+    private final TrajetRepository trajetRepository;
+    private final UtilisateurRepository utilisateurRepository;
 
     // Injection du Repository par constructeur.
-    public ConducteurServiceImpl(ConducteurRepository conducteurRepository, VehiculeRepository vehiculeRepository) {
+    public ConducteurServiceImpl(
+            ConducteurRepository conducteurRepository,
+            VehiculeRepository vehiculeRepository,
+            TrajetRepository trajetRepository,
+            UtilisateurRepository utilisateurRepository) {
         this.conducteurRepository = conducteurRepository;
         this.vehiculeRepository = vehiculeRepository;
+        this.trajetRepository = trajetRepository;
+        this.utilisateurRepository = utilisateurRepository;
     }
 
     // Crée un nouveau conducteur et l'enregistre dans la base de données.
@@ -81,7 +91,19 @@ public class ConducteurServiceImpl implements ConducteurService {
 
     // Supprime un conducteur à partir de son identifiant.
     @Override
+    @Transactional
     public void supprimer(Long id) {
+        if (!conducteurRepository.existsById(id)) {
+            return;
+        }
+        if (vehiculeRepository.existsByConducteur_Id(id)
+                || trajetRepository.existsByConducteur_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Impossible de supprimer un conducteur associé à un véhicule ou un trajet"
+            );
+        }
+        utilisateurRepository.findByConducteur_Id(id).ifPresent(utilisateurRepository::delete);
         conducteurRepository.deleteById(id);
     }
 }

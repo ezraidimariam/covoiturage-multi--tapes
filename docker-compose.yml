@@ -4,11 +4,11 @@ services:
     image: postgres:16
     container_name: covoiturage-db-2
     environment:
-      POSTGRES_DB: covoiturage
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-covoiturage}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the environment}
     ports:
-      - "15435:5432"
+      - "${POSTGRES_PORT:-15435}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

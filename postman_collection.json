@@ -2,11 +2,11 @@
   "info": {
     "_postman_id": "covoiturage-api-collection",
     "name": "Covoiturage API",
-    "description": "Collection Postman pour tester l'API REST Covoiturage sur localhost:8082.",
+    "description": "Collection Postman pour tester l'API REST Covoiturage sur localhost:8085.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8082" },
+    { "key": "baseUrl", "value": "http://localhost:8085" },
     { "key": "username", "value": "conducteur.postman@test.ma" },
     { "key": "password", "value": "Password123" },
     { "key": "registrationEmail", "value": "conducteur.inscription.postman@test.ma" },

@@ -39,6 +39,12 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             StatutReservation statut
     );
 
+    boolean existsByPassager_Id(Long passagerId);
+
+    boolean existsByTrajet_Id(Long trajetId);
+
+    boolean existsByPointMontee_IdOrPointDescente_Id(Long pointMonteeId, Long pointDescenteId);
+
     // Vérifie si une autre réservation existe pour le même passager et le même trajet,
     // en ignorant la réservation ayant l'identifiant indiqué.
     boolean existsByPassager_IdAndTrajet_IdAndStatutAndIdNot(

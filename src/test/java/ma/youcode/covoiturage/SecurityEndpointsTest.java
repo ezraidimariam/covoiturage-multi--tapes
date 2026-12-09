@@ -10,6 +10,7 @@ import ma.youcode.covoiturage.mapper.ConducteurMapper;
 import ma.youcode.covoiturage.repository.UtilisateurRepository;
 import ma.youcode.covoiturage.service.AuthService;
 import ma.youcode.covoiturage.service.ConducteurService;
+import ma.youcode.covoiturage.service.ReservationService;
 import ma.youcode.covoiturage.service.UtilisateurUserDetailsService;
 import ma.youcode.covoiturage.config.SecurityConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +60,9 @@ class SecurityEndpointsTest {
 
     @MockitoBean
     private ConducteurService conducteurService;
+
+    @MockitoBean
+    private ReservationService reservationService;
 
     @MockitoBean
     private ConducteurMapper conducteurMapper;

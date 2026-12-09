@@ -41,8 +41,7 @@ public class TrajetServiceImpl implements TrajetService {
     @Override
     public Trajet creer(Trajet trajet) {
         verifierDateDepart(trajet.getDateDepart());
-        // A trip stays unpublished until its complete itinerary is validated.
-        trajet.setStatut(null);
+        trajet.setStatut(StatutTrajet.BROUILLON);
         return trajetRepository.save(trajet);
     }
 
@@ -69,10 +68,12 @@ public class TrajetServiceImpl implements TrajetService {
     public Trajet modifier(Long id, Trajet trajet) {
         Trajet trajetExistant = chercherParId(id);
 
-        if (trajetExistant.getStatut() != null) {
+        if (trajetExistant.getStatut() != null
+                && trajetExistant.getStatut() != StatutTrajet.BROUILLON
+                && trajetExistant.getStatut() != StatutTrajet.PUBLIE) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Un trajet ne peut être modifié qu'avant publication");
+                    "Un trajet annulé ou terminé ne peut pas être modifié");
         }
 
         verifierDateDepart(trajet.getDateDepart());
@@ -91,10 +92,11 @@ public class TrajetServiceImpl implements TrajetService {
     public Trajet publier(Long id) {
         Trajet trajet = chercherParId(id);
 
-        if (trajet.getStatut() != null) {
+        if (trajet.getStatut() != null
+                && trajet.getStatut() != StatutTrajet.BROUILLON) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Ce trajet a déjà été publié");
+                    "Seul un trajet non publié peut être publié");
         }
 
         verifierDateDepart(trajet.getDateDepart());
@@ -241,10 +243,17 @@ public class TrajetServiceImpl implements TrajetService {
     @Override
     public void supprimer(Long id) {
         Trajet trajet = chercherParId(id);
-        if (trajet.getStatut() != null) {
+        if (trajet.getStatut() != null
+                && trajet.getStatut() != StatutTrajet.BROUILLON) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Seul un trajet non publié peut être supprimé"
+                    "Seul un trajet brouillon peut être supprimé"
+            );
+        }
+        if (reservationRepository.existsByTrajet_Id(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Impossible de supprimer un trajet qui possède des réservations"
             );
         }
         trajetRepository.delete(trajet);
@@ -268,7 +277,7 @@ public class TrajetServiceImpl implements TrajetService {
                 lendemain,
                 criteres.nombrePlaces(),
                 criteres.prixMax(),
-                StatutTrajet.COMPLET,
+                StatutTrajet.PUBLIE,
                 StatutReservation.CONFIRMEE,
                 pageable
         );
